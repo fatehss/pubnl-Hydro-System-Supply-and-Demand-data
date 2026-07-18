@@ -1,0 +1,24 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.venv/
+
+# Source PDFs are large local data assets, not repository content.
+data/pdfs
+
+# Generated extraction artifacts, release bundles, and isolated worktrees.
+output/
+dist/
+tmp/
+.worktrees/
+
+# Editor swap and temporary files.
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
