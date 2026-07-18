@@ -51,6 +51,21 @@ necessarily make the extracted tables unusable; consult
 `extraction_validation.jsonl.gz` and the report-level warnings before choosing
 records for an analysis.
 
+### What “template family” means
+
+`template_family` identifies the historical page layout detected from the
+PDF's headings, fields, and geometry. It tells the parser which table columns
+and graph curves the publisher's format is expected to contain. The eras are
+approximate because layout is determined from the PDF body, not its filename.
+
+| Template-family code | Approximate era | Report format |
+|---|---|---|
+| `early_pre_section` | Jan-Mar 2014 | Original NLH-system chart, unnumbered sections, and a five-day outlook |
+| `nlh_five_day_sectioned` | Mar-Nov 2014 | Numbered NLH-system sections with a five-day outlook |
+| `island_seven_day_v1` | Dec 2014-Jan 2018 | Island Interconnected System scope and a seven-day forecast |
+| `exports_aware_v2` | Jan 2018-Jan 2024 | Island/export-aware layout with curves labeled for LIL/ML imports and exports |
+| `modern_exports_v3` | Jan 2024-Jul 2026 | Current Island layout and modern LIL/ML export wording |
+
 ## Which files contain what
 
 The structured archive is organized around canonical JSONL files and derived
@@ -73,33 +88,6 @@ analyses. Excel cannot hold all five-minute rows on a single worksheet, so the
 workbooks are deliberately smaller views. See
 [`docs/DATA_DICTIONARY.md`](docs/DATA_DICTIONARY.md) for schemas and workbook
 contents.
-
-## The eight possible graph series
-
-Each template family expects two or four of the following publisher-labeled
-curves. `values_mw` contains the curves successfully reconstructed for a
-document. A missing code can mean either that the family never published that
-curve or that extraction failed; compare `expected_chart_series` with
-`extracted_chart_series` in `extraction_validation.jsonl.gz` before treating
-absence as a source fact.
-
-| Series code | Meaning |
-|---|---|
-| `nlh_system_supply` | Supply reported for the narrower NLH system in early reports |
-| `nlh_system_demand` | Demand reported for the narrower NLH system in early reports |
-| `island_supply` | Base Island Interconnected System supply |
-| `island_demand` | Base Island Interconnected System demand |
-| `supply_less_lil_ml_imports` | Curve labeled “supply less LIL/ML imports” by the 2018-2024 report family |
-| `demand_plus_lil_ml_exports` | Curve labeled “demand plus LIL/ML exports” by the 2018-2024 report family |
-| `supply_plus_lil_for_ml_exports` | Curve labeled “supply plus LIL for ML exports” by the modern report family |
-| `demand_plus_ml_exports` | Curve labeled “demand plus ML exports” by the modern report family |
-
-These definitions change with the report template. In particular, NLH-system
-demand is not identical to Island-system demand, and an adjusted curve is not a
-substitute for its base curve. The digitizer reconstructs publisher-labeled
-paths as drawn; it does not independently verify the arithmetic implied by
-“plus” or “less.” Keep the `demand_scope` and exact series code in all cross-era
-analyses.
 
 ## Important date and time semantics
 
@@ -162,6 +150,33 @@ with gzip.open("data/chart_points_5min.jsonl.gz", "rt", encoding="utf-8") as row
         point = json.loads(line)
         island_demand = point["values_mw"].get("island_demand")
 ```
+
+### The eight possible graph series
+
+Each template family expects two or four of the following publisher-labeled
+curves. `values_mw` contains the curves successfully reconstructed for a
+document. A missing code can mean either that the family never published that
+curve or that extraction failed; compare `expected_chart_series` with
+`extracted_chart_series` in `extraction_validation.jsonl.gz` before treating
+absence as a source fact.
+
+| Series code | Meaning |
+|---|---|
+| `nlh_system_supply` | Supply reported for the narrower NLH system in early reports |
+| `nlh_system_demand` | Demand reported for the narrower NLH system in early reports |
+| `island_supply` | Base Island Interconnected System supply |
+| `island_demand` | Base Island Interconnected System demand |
+| `supply_less_lil_ml_imports` | Curve labeled “supply less LIL/ML imports” by the 2018-2024 report family |
+| `demand_plus_lil_ml_exports` | Curve labeled “demand plus LIL/ML exports” by the 2018-2024 report family |
+| `supply_plus_lil_for_ml_exports` | Curve labeled “supply plus LIL for ML exports” by the modern report family |
+| `demand_plus_ml_exports` | Curve labeled “demand plus ML exports” by the modern report family |
+
+These definitions change with the report template. In particular, NLH-system
+demand is not identical to Island-system demand, and an adjusted curve is not a
+substitute for its base curve. The digitizer reconstructs publisher-labeled
+paths as drawn; it does not independently verify the arithmetic implied by
+“plus” or “less.” Keep the `demand_scope` and exact series code in all cross-era
+analyses.
 
 For a single non-duplicated report series, join on `document_sha256` and keep
 reports where `revision.is_latest_version` is true. Preserve all versions for
